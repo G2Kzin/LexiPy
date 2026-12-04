@@ -91,10 +91,15 @@ class Parser:
             return self.node("Enquanto", start, condicao=condition, corpo=self.suite())
         if self.v() == "for":
             start = self.pop()
-            target = self.need_type(tokenize.NAME, "identificador").string
+            target_tok = self.need_type(tokenize.NAME, "identificador")
+            target = target_tok.string
             self.need("in", "Esperado 'in' após a variável do laço.")
             iterable = self.expr()
-            return self.node("ParaCada", start, alvo=target, iteravel=iterable, corpo=self.suite())
+            return self.node(
+                "ParaCada", start, alvo=target,
+                alvo_linha=target_tok.start[0], alvo_coluna=target_tok.start[1] + 1,
+                iteravel=iterable, corpo=self.suite()
+            )
         return self.simple()
 
     def suite(self):
