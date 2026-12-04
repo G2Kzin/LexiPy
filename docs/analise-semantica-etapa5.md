@@ -14,7 +14,7 @@ Regras implementadas:
 - identificação de variável usada antes de receber atribuição;
 - registro de variáveis atribuídas em uma tabela de símbolos;
 - inferência didática de tipos básicos a partir de literais e expressões (int, float, str, bool, list, None e unknown);
-- detecção de combinações incompatíveis em operações aritméticas e alguns operadores unários;
+- detecção de combinações incompatíveis em operações aritméticas, atribuições compostas e alguns operadores unários;
 - verificação de índice inteiro em expressões de indexação;
 - verificação de break e continue fora de laços;
 - diagnóstico de return fora de função, pois declarações de função não pertencem à gramática implementada;
@@ -47,6 +47,7 @@ Em Python, a mesma variável pode receber valores de tipos diferentes. Por isso,
 Cada erro semântico contém tipo, linha, coluna, regra e mensagem. Exemplos de regras:
 - IDENTIFICADOR_NAO_DECLARADO;
 - OPERANDOS_INCOMPATIVEIS;
+- ATRIBUICAO_COMPOSTA_INCOMPATIVEL;
 - OPERANDO_UNARIO_INCOMPATIVEL;
 - INDICE_INCOMPATIVEL;
 - CONTROLE_DE_LACO_FORA_DE_LACO;
