@@ -51,7 +51,7 @@ def test_token_positions_are_present():
 
 
 def test_valid_program_returns_symbol_table():
-    response = client.post("/api/analisar", json={"codigo": "valor = 10\\nprint(valor)"})
+    response = client.post("/api/analisar", json={"codigo": "valor = 10\nprint(valor)"})
     data = response.json()
     assert response.status_code == 200
     assert data["semantica_sucesso"] is True
