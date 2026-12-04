@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from scanner import scan
 from parser import parse, ErroSintatico
 from intermediate import gerar_codigo_intermediario
+from semantic import analisar_semantica
 
 app = FastAPI(title="LexiPy API", version="0.5.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -44,16 +45,25 @@ def analisar(payload: CodeRequest):
         "linhas": len(payload.codigo.splitlines()) or 1,
         "status": "success" if resultado["sucesso"] else "lexical_errors",
         "sintaxe_sucesso": None, "ast": None, "erros_sintaticos": [],
-        "codigo_intermediario": None
+        "codigo_intermediario": None,
+        "semantica_sucesso": None, "tabela_simbolos": [], "erros_semanticos": []
     }
     if resultado["sucesso"]:
         try:
             ast = parse(payload.codigo)["ast"]
             resposta["ast"] = ast
             resposta["codigo_intermediario"] = gerar_codigo_intermediario(ast)
+            semantica = analisar_semantica(ast)
+            resposta["semantica_sucesso"] = semantica["sucesso"]
+            resposta["tabela_simbolos"] = semantica["tabela_simbolos"]
+            resposta["erros_semanticos"] = semantica["erros"]
             resposta["sintaxe_sucesso"] = True
-            resposta["mensagem"] = "Análise léxica e sintática concluídas."
-            resposta["status"] = "success"
+            resposta["mensagem"] = (
+                "Análises léxica, sintática e semântica concluídas."
+                if semantica["sucesso"] else
+                "Análises léxica e sintática concluídas; foram encontrados erros semânticos."
+            )
+            resposta["status"] = "success" if semantica["sucesso"] else "semantic_errors"
         except ErroSintatico as exc:
             resposta["sintaxe_sucesso"] = False
             resposta["erros_sintaticos"] = [{
