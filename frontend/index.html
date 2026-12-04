@@ -351,7 +351,7 @@ $('#analyze').addEventListener('click',async()=>{
   $('#resultBadge').textContent=overallOk?'ANÁLISE CONCLUÍDA':'REVISAR DIAGNÓSTICOS';
   $('#resultBadge').className='result-badge '+(overallOk?'good':'bad');
   $('#summary').querySelector('.stat:nth-child(2) strong').textContent=(data.erros||[]).length;
-  setStatus(overallOk?'Análise léxica e sintática concluídas sem erros.':'Análise finalizada. Consulte os diagnósticos. ',overallOk?'ok':'error');
+  setStatus(overallOk?'Análises léxica, sintática e semântica concluídas sem erros.':'Análise finalizada. Consulte os diagnósticos. ',overallOk?'ok':'error');
  }catch(error){setStatus(error.message,'error');$('#resultBadge').textContent='FALHA';$('#resultBadge').className='result-badge bad';$('#errors').innerHTML='<div class="error-item">'+esc(error.message)+'</div>'}
  finally{btn.disabled=false;btn.textContent='▶  Analisar código'}
 });
