@@ -50,3 +50,15 @@ def test_break_outside_loop_is_reported():
 def test_break_inside_loop_is_valid():
     result = analyze("while True:\n    break")
     assert result["sucesso"] is True
+
+
+def test_incompatible_compound_assignment_is_reported():
+    result = analyze('valor = 10\nvalor += "texto"')
+    assert result["sucesso"] is False
+    assert any(e["regra"] == "ATRIBUICAO_COMPOSTA_INCOMPATIVEL" for e in result["erros"])
+
+
+def test_return_outside_function_is_reported():
+    result = analyze("return 10")
+    assert result["sucesso"] is False
+    assert result["erros"][0]["regra"] == "RETORNO_FORA_DE_FUNCAO"
