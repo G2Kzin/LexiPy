@@ -178,7 +178,19 @@ class AnalisadorSemantico:
                         atual.tipo = tipo_valor
                         atual.inicializado = True
                 elif nome in self.simbolos:
-                    self.simbolos[nome].tipo = tipo_valor if operador == "+=" and self.simbolos[nome].tipo == tipo_valor else self.simbolos[nome].tipo
+                    tipo_atual = self.simbolos[nome].tipo
+                    if operador == "+=" and tipo_atual != tipo_valor and "unknown" not in (tipo_atual, tipo_valor):
+                        self.erro(
+                            node, "ATRIBUICAO_COMPOSTA_INCOMPATIVEL",
+                            f"O operador '+=' não é compatível com os tipos '{tipo_atual}' e '{tipo_valor}'."
+                        )
+                    elif operador in {"-=", "*=", "/=", "//=", "%=", "**="} and (
+                        tipo_atual not in NUMERIC or tipo_valor not in NUMERIC
+                    ):
+                        self.erro(
+                            node, "ATRIBUICAO_COMPOSTA_INCOMPATIVEL",
+                            f"O operador '{operador}' exige operandos numéricos; foram encontrados '{tipo_atual}' e '{tipo_valor}'."
+                        )
             elif tipo == "Expressao":
                 self.expressao(node.get("expressao"))
             elif tipo == "Condicional":
