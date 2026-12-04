@@ -48,3 +48,38 @@ def test_token_positions_are_present():
     token = next(t for t in response.json()["tokens"] if t["lexema"] == "valor")
     assert token["linha"] == 2
     assert token["coluna"] == 3
+
+
+def test_valid_program_returns_symbol_table():
+    response = client.post("/api/analisar", json={"codigo": "valor = 10\\nprint(valor)"})
+    data = response.json()
+    assert response.status_code == 200
+    assert data["semantica_sucesso"] is True
+    assert data["tabela_simbolos"][0]["nome"] == "valor"
+    assert data["erros_semanticos"] == []
+
+
+def test_semantic_error_is_distinguished():
+    response = client.post("/api/analisar", json={"codigo": "total = ausente + 5"})
+    data = response.json()
+    assert response.status_code == 200
+    assert data["sintaxe_sucesso"] is True
+    assert data["semantica_sucesso"] is False
+    assert data["erros_semanticos"][0]["regra"] == "IDENTIFICADOR_NAO_DECLARADO"
+    assert data["status"] == "semantic_errors"
+
+
+def test_lexical_error_skips_semantic_analysis():
+    response = client.post("/api/analisar", json={"codigo": "valor = @"})
+    data = response.json()
+    assert data["semantica_sucesso"] is None
+    assert data["tabela_simbolos"] == []
+    assert data["erros_semanticos"] == []
+
+
+def test_syntax_error_skips_semantic_analysis():
+    response = client.post("/api/analisar", json={"codigo": "valor = 1 +"})
+    data = response.json()
+    assert data["sintaxe_sucesso"] is False
+    assert data["semantica_sucesso"] is None
+    assert data["tabela_simbolos"] == []
