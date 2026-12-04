@@ -112,12 +112,13 @@ body.light .intermediate-code{color:#17664c}
  <button class="stage active" type="button" data-stage="0"><span class="stage-num">01</span><div><strong>Código-fonte</strong><span>Programa escrito pelo aluno</span></div></button>
  <button class="stage" type="button" data-stage="1" disabled><span class="stage-num">02</span><div><strong>Análise léxica</strong><span>Reconhecimento dos tokens</span></div></button>
  <button class="stage" type="button" data-stage="2" disabled><span class="stage-num">03</span><div><strong>Análise sintática</strong><span>Construção e validação da AST</span></div></button>
- <button class="stage" type="button" data-stage="3" disabled><span class="stage-num">04</span><div><strong>Código intermediário</strong><span>Representação de três endereços</span></div></button>
+ <button class="stage" type="button" data-stage="3" disabled><span class="stage-num">04</span><div><strong>Análise semântica</strong><span>Verificação de nomes e regras</span></div></button>
+ <button class="stage" type="button" data-stage="4" disabled><span class="stage-num">05</span><div><strong>Código intermediário</strong><span>Representação de três endereços</span></div></button>
 </section>
 <section class="panel walkthrough-panel" aria-label="Compilação passo a passo">
  <div class="panel-head"><div class="panel-title"><span class="panel-index">PIPELINE /</span><h3>Compilação passo a passo</h3></div><span id="stepBadge" class="result-badge">AGUARDANDO ANÁLISE</span></div>
  <div class="panel-body">
-  <div class="step-progress"><span id="stepProgressLabel" class="step-progress-label">Etapa 1 de 4 · Código-fonte</span><div class="step-progress-track"><div id="stepProgressFill" class="step-progress-fill"></div></div></div>
+  <div class="step-progress"><span id="stepProgressLabel" class="step-progress-label">Etapa 1 de 5 · Código-fonte</span><div class="step-progress-track"><div id="stepProgressFill" class="step-progress-fill"></div></div></div>
   <div id="stepContent" class="step-content"><h4>1. Código-fonte</h4><p>Este é o programa que será recebido pelo compilador. Clique em “Analisar código” para iniciar o pipeline e liberar as próximas etapas.</p><div class="step-output"><pre id="stepSourcePreview"></pre></div></div>
   <div class="step-actions"><button id="stepPrev" class="btn secondary" type="button" disabled>← Etapa anterior</button><button id="stepNext" class="btn primary" type="button" disabled>Próxima etapa →</button></div>
  </div>
@@ -151,6 +152,8 @@ if idade >= 18:
   <section class="result-section"><div class="section-heading"><h4>Tokens identificados</h4><span class="section-note">TIPO · LEXEMA · POSIÇÃO</span></div><div id="tokens" class="result-box"><div class="placeholder">Os tokens aparecerão aqui após a análise.</div></div></section>
   <section class="result-section"><div class="section-heading"><h4>Diagnóstico léxico</h4><span class="section-note">SCANNER</span></div><div id="errors" class="result-box"><div class="placeholder">Nenhum resultado disponível.</div></div></section>
   <section class="result-section"><div class="section-heading"><h4>Diagnóstico sintático</h4><span class="section-note">PARSER</span></div><div id="syntax" class="result-box"><div class="placeholder">A situação da análise sintática será exibida aqui.</div></div></section>
+  <section class="result-section"><div class="section-heading"><h4>Análise semântica</h4><span class="section-note">ANALISADOR SEMÂNTICO</span></div><div id="semanticErrors" class="result-box"><div class="placeholder">A análise semântica será exibida após uma AST válida.</div></div></section>
+  <section class="result-section"><div class="section-heading"><h4>Tabela de símbolos</h4><span class="section-note">IDENTIFICADORES</span></div><div id="symbolTable" class="result-box"><div class="placeholder">A tabela de símbolos será exibida após uma AST válida.</div></div></section>
   <section class="result-section"><div class="section-heading"><h4>Árvore sintática abstrata</h4><div><button id="toggleAst" class="copy-btn">Ver JSON</button> <button id="copyAst" class="copy-btn" disabled>Copiar JSON</button></div></div><div class="result-box ast-wrap"><div id="astTree" class="ast-tree"><div class="tree-empty">A representação gráfica será exibida após uma análise válida.</div></div><pre id="ast" hidden>A AST será exibida quando a análise sintática for concluída com sucesso.</pre></div></section>
   <section class="result-section"><div class="section-heading"><h4>Código intermediário</h4><span class="section-note">REPRESENTAÇÃO DE TRÊS ENDEREÇOS</span></div><div id="intermediate" class="result-box"><div class="placeholder">O código intermediário será gerado após uma análise sintática válida.</div></div></section>
   <section class="result-section"><div class="section-heading"><h4>Assistente LexiPy · Llama</h4><span class="section-note">EXPLICAÇÃO POR LINHA</span></div><div id="lineExplanation" class="result-box"><div class="placeholder">Use o botão “Explicar linha” na tabela de tokens para solicitar uma explicação didática.</div></div></section>
@@ -196,7 +199,7 @@ source.addEventListener('scroll',()=>{highlightLayer.scrollTop=source.scrollTop;
 let lastAst=null;
 let lastAnalysis=null;
 let activeStage=0;
-const stageNames=['Código-fonte','Análise léxica','Análise sintática','Código intermediário'];
+const stageNames=['Código-fonte','Análise léxica','Análise sintática','Análise semântica','Código intermediário'];
 function stageAvailable(index){
  if(index===0)return true;
  if(!lastAnalysis)return false;
@@ -204,6 +207,7 @@ function stageAvailable(index){
  if(index===1)return true;
  if(index===2)return data.sucesso===true;
  if(index===3)return data.sintaxe_sucesso===true;
+ if(index===4)return data.sintaxe_sucesso===true;
  return false;
 }
 function updatePipelineButtons(){
@@ -216,8 +220,8 @@ function updatePipelineButtons(){
  });
  $('#stepPrev').disabled=activeStage===0;
  $('#stepNext').disabled=!stageAvailable(activeStage+1);
- $('#stepProgressLabel').textContent='Etapa '+(activeStage+1)+' de 4 · '+stageNames[activeStage];
- $('#stepProgressFill').style.width=((activeStage+1)/4*100)+'%';
+ $('#stepProgressLabel').textContent='Etapa '+(activeStage+1)+' de 5 · '+stageNames[activeStage];
+ $('#stepProgressFill').style.width=((activeStage+1)/5*100)+'%';
  $('#stepBadge').textContent=lastAnalysis?(stageAvailable(activeStage)?'ETAPA DISPONÍVEL':'ETAPA NÃO EXECUTADA'):'AGUARDANDO ANÁLISE';
  $('#stepBadge').className='result-badge '+(lastAnalysis&&stageAvailable(activeStage)?'good':'');
 }
@@ -241,13 +245,17 @@ function renderWalkthrough(){
    panel.innerHTML='<h4>3. Análise sintática</h4><p>O parser recebeu os tokens, mas encontrou uma estrutura que não corresponde à gramática implementada.</p><div class="step-errors">'+(errors.length?errors.map(e=>'Linha '+e.linha+', coluna '+e.coluna+': '+esc(e.mensagem)).join('<br>'):'A análise sintática não foi concluída.')+'</div>';
   }
  }else if(activeStage===3){
-  const code=(lastAnalysis.data.codigo_intermediario||[]).join('\n');
-  panel.innerHTML='<h4>4. Geração de código intermediário</h4><p>A AST é percorrida para gerar uma representação intermediária em instruções de três endereços. Ela não é código de máquina nem executa o programa.</p><div class="step-output"><pre>'+esc(code||'Nenhuma instrução intermediária foi gerada.')+'</pre></div>';
+  const data=lastAnalysis.data, symbols=data.tabela_simbolos||[], errors=data.erros_semanticos||[];
+  const rows=symbols.map(s=>'<tr><td>'+esc(s.nome)+'</td><td>'+esc(s.tipo)+'</td><td>'+esc(s.escopo)+'</td><td>'+s.linha+'</td><td>'+s.coluna+'</td><td>'+(s.inicializado?'Sim':'Não')+'</td></tr>').join('');
+  panel.innerHTML='<h4>4. Análise semântica</h4><p>O analisador percorre a AST, acompanha os identificadores e verifica as regras didáticas definidas para o subconjunto. Só é executado quando as análises léxica e sintática são válidas.</p>'+(errors.length?'<div class="step-errors">'+errors.map(e=>'Linha '+e.linha+', coluna '+e.coluna+' · '+esc(e.regra)+': '+esc(e.mensagem)).join('<br>')+'</div>':'<p class="step-success">✓ Nenhuma violação semântica detectada no escopo implementado.</p>')+(symbols.length?'<div class="step-output"><table><thead><tr><th>Nome</th><th>Tipo inferido</th><th>Escopo</th><th>Linha</th><th>Coluna</th><th>Inicializado</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="placeholder">Nenhum identificador foi registrado.</div>');
+ }else if(activeStage===4){
+  const code=(lastAnalysis.data.codigo_intermediario||[]).join('\\n');
+  panel.innerHTML='<h4>5. Geração de código intermediário</h4><p>A AST é percorrida para gerar uma representação intermediária em instruções de três endereços. Ela não é código de máquina nem executa o programa.</p><div class="step-output"><pre>'+esc(code||'Nenhuma instrução intermediária foi gerada.')+'</pre></div>';
  }
  updatePipelineButtons();
 }
 function goToStage(index){
- if(index<0||index>3||!stageAvailable(index))return;
+ if(index<0||index>4||!stageAvailable(index))return;
  activeStage=index;renderWalkthrough();
 }
 function count(){counter.textContent=source.value.length+' caracteres · '+(source.value.split('\n').length)+' linha(s)'}
@@ -257,7 +265,7 @@ function resetResults(){
  $('#tokens').innerHTML='<div class="placeholder">Os tokens aparecerão aqui após a análise.</div>';
  $('#errors').innerHTML='<div class="placeholder">Nenhum resultado disponível.</div>';
  $('#syntax').innerHTML='<div class="placeholder">A situação da análise sintática será exibida aqui.</div>';
- $('#ast').hidden=true;$('#astTree').hidden=false;$('#toggleAst').textContent='Ver JSON';$('#ast').textContent='A AST será exibida quando a análise sintática for concluída com sucesso.';$('#astTree').innerHTML='<div class="tree-empty">A representação gráfica será exibida após uma análise válida.</div>';$('#intermediate').innerHTML='<div class="placeholder">O código intermediário será gerado após uma análise sintática válida.</div>';$('#lineExplanation').innerHTML='<div class="placeholder">Use o botão “Explicar linha” na tabela de tokens para solicitar uma explicação didática.</div>';
+ $('#ast').hidden=true;$('#astTree').hidden=false;$('#toggleAst').textContent='Ver JSON';$('#ast').textContent='A AST será exibida quando a análise sintática for concluída com sucesso.';$('#astTree').innerHTML='<div class="tree-empty">A representação gráfica será exibida após uma análise válida.</div>';$('#intermediate').innerHTML='<div class="placeholder">O código intermediário será gerado após uma análise sintática válida.</div>';$('#semanticErrors').innerHTML='<div class="placeholder">A análise semântica será exibida após uma AST válida.</div>';$('#symbolTable').innerHTML='<div class="placeholder">A tabela de símbolos será exibida após uma AST válida.</div>';$('#lineExplanation').innerHTML='<div class="placeholder">Use o botão “Explicar linha” na tabela de tokens para solicitar uma explicação didática.</div>';
  $('#resultBadge').textContent='AGUARDANDO';$('#resultBadge').className='result-badge';
  $('#copyAst').disabled=true;lastAst=null;lastAnalysis=null;activeStage=0;renderWalkthrough();
 }
@@ -296,6 +304,16 @@ function renderErrors(errors){
  if(!errors.length){$('#errors').innerHTML='<div class="placeholder">✓ Nenhum erro léxico encontrado.</div>';return}
  $('#errors').innerHTML=errors.map(e=>'<div class="error-item"><b>Linha '+e.linha+', coluna '+e.coluna+':</b> '+esc(e.mensagem)+'<br>Trecho identificado: <code>'+esc(e.lexema)+'</code></div>'+diagnosticLocation(e.linha,e.coluna)).join('');
 }
+function renderSemantic(data){
+ const errors=data.erros_semanticos||[], symbols=data.tabela_simbolos||[];
+ if(data.sintaxe_sucesso!==true){
+  $('#semanticErrors').innerHTML='<div class="syntax-wait">Análise semântica não executada: corrija primeiro os erros léxicos ou sintáticos.</div>';
+  $('#symbolTable').innerHTML='<div class="placeholder">Tabela não construída porque a AST não foi gerada.</div>';
+  return;
+ }
+ $('#semanticErrors').innerHTML=errors.length?errors.map(e=>'<div class="syntax-fail"><b>Erro semântico · Linha '+e.linha+', coluna '+e.coluna+'</b><br><strong>'+esc(e.regra)+'</strong><br>'+esc(e.mensagem)+'</div>'+diagnosticLocation(e.linha,e.coluna)).join(''):'<div class="syntax-ok">✓ Nenhum erro semântico encontrado no escopo implementado.</div>';
+ $('#symbolTable').innerHTML=symbols.length?'<div class="step-output"><table><thead><tr><th>Nome</th><th>Tipo inferido</th><th>Escopo</th><th>Linha</th><th>Coluna</th><th>Inicializado</th><th>Usado</th></tr></thead><tbody>'+symbols.map(s=>'<tr><td><code>'+esc(s.nome)+'</code></td><td>'+esc(s.tipo)+'</td><td>'+esc(s.escopo)+'</td><td>'+s.linha+'</td><td>'+s.coluna+'</td><td>'+(s.inicializado?'Sim':'Não')+'</td><td>'+(s.usado?'Sim':'Não')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="placeholder">Nenhum identificador foi declarado no código.</div>';
+}
 function renderAstNode(node,key='Raiz'){if(node===null||node===undefined)return '';if(Array.isArray(node))return node.map((item,i)=>renderAstNode(item,key+' '+(i+1))).join('');if(typeof node!=='object')return '<span class="tree-value">'+esc(node)+'</span>';const tipo=node.tipo||key;const attrs=Object.entries(node).filter(([k,v])=>k!=='tipo'&&k!=='linha'&&k!=='coluna'&&v!==null&&typeof v!=='object');const children=Object.entries(node).filter(([k,v])=>v!==null&&(typeof v==='object'));const meta=[node.linha?'linha '+node.linha:null,node.coluna?'coluna '+node.coluna:null].filter(Boolean).join(' · ');return '<div class="tree-node"><span class="tree-label">'+esc(tipo)+'</span>'+(meta?'<span class="tree-value">'+esc(meta)+'</span>':'')+attrs.map(([k,v])=>'<span class="tree-value">'+esc(k)+': '+esc(v)+'</span>').join('')+(children.length?'<div class="tree-children">'+children.map(([k,v])=>'<div><span class="tree-value">'+esc(k)+'</span>'+renderAstNode(v,k)+'</div>').join('')+'</div>':'')+'</div>'}
 function renderSyntax(data){
  if(data.sintaxe_sucesso===true){
@@ -326,14 +344,14 @@ $('#analyze').addEventListener('click',async()=>{
  try{
   const response=await fetch('/api/analisar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo})});
   const data=await response.json();if(!response.ok)throw Error(data.detail||'Não foi possível analisar o código.');
-  renderTokens(data.tokens||[]);renderErrors(data.erros||[]);renderSyntax(data);
+  renderTokens(data.tokens||[]);renderErrors(data.erros||[]);renderSyntax(data);renderSemantic(data);
   lastAnalysis={codigo,data};activeStage=0;renderWalkthrough();
   const lexicalOk=!!data.sucesso, syntaxOk=data.sintaxe_sucesso===true;
-  const overallOk=lexicalOk&&syntaxOk;
+  const overallOk=lexicalOk&&syntaxOk&&data.semantica_sucesso===true;
   $('#resultBadge').textContent=overallOk?'ANÁLISE CONCLUÍDA':'REVISAR DIAGNÓSTICOS';
   $('#resultBadge').className='result-badge '+(overallOk?'good':'bad');
   $('#summary').querySelector('.stat:nth-child(2) strong').textContent=(data.erros||[]).length;
-  setStatus(overallOk?'Análise léxica e sintática concluídas sem erros.':'Análise finalizada. Consulte os diagnósticos. ',overallOk?'ok':'error');
+  setStatus(overallOk?'Análises léxica, sintática e semântica concluídas sem erros.':'Análise finalizada. Consulte os diagnósticos. ',overallOk?'ok':'error');
  }catch(error){setStatus(error.message,'error');$('#resultBadge').textContent='FALHA';$('#resultBadge').className='result-badge bad';$('#errors').innerHTML='<div class="error-item">'+esc(error.message)+'</div>'}
  finally{btn.disabled=false;btn.textContent='▶  Analisar código'}
 });
