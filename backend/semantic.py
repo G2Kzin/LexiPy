@@ -195,7 +195,8 @@ class AnalisadorSemantico:
                 alvo = node.get("alvo", "")
                 self.simbolos[alvo] = Symbol(
                     nome=alvo, tipo="unknown", escopo="global",
-                    linha=node.get("linha", 1), coluna=node.get("coluna", 1)
+                    linha=node.get("alvo_linha", node.get("linha", 1)),
+                    coluna=node.get("alvo_coluna", node.get("coluna", 1))
                 )
                 self.loop_depth += 1
                 self.bloco(node.get("corpo", []))
